@@ -157,3 +157,8 @@ export const COMPLETE_LEGACY_LOCAL_STORAGE_CHANNEL = "desktop:complete-legacy-lo
 export const RESTART_AUDIO_SERVICE_CHANNEL = "desktop:restart-audio-service";
 
 export const START_FILE_DRAG_CHANNEL = "desktop:start-file-drag";
+
+export const ONE_PASSWORD_LIST_ITEMS_CHANNEL = "desktop:one-password-list-items";
+export const ONE_PASSWORD_LIST_FIELDS_CHANNEL = "desktop:one-password-list-fields";
+export const ONE_PASSWORD_READ_FIELD_CHANNEL = "desktop:one-password-read-field";
+export const ONE_PASSWORD_CANCEL_CHANNEL = "desktop:one-password-cancel";

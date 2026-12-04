@@ -346,6 +346,48 @@ export const DesktopUpdateStateSchema = Schema.Struct({
   trackMismatch: Schema.optionalKey(Schema.Struct({ buildChannel: DesktopUpdateChannelSchema })),
 });
 
+// 1Password ids are 26 lowercase letters and digits.
+const DesktopOnePasswordId = Schema.String.check(Schema.isPattern(/^[a-z0-9]{26}$/));
+export const DesktopOnePasswordItemRefSchema = Schema.Struct({
+  vaultId: DesktopOnePasswordId,
+  itemId: DesktopOnePasswordId,
+});
+export type DesktopOnePasswordItemRef = typeof DesktopOnePasswordItemRefSchema.Type;
+export const DesktopOnePasswordFieldRefSchema = Schema.Struct({
+  ...DesktopOnePasswordItemRefSchema.fields,
+  fieldId: Schema.String.check(Schema.isPattern(/^[A-Za-z0-9_.-]{1,64}$/)),
+});
+export type DesktopOnePasswordFieldRef = typeof DesktopOnePasswordFieldRefSchema.Type;
+const DesktopOnePasswordFailure = Schema.Struct({ error: Schema.String });
+export const DesktopOnePasswordItemsResultSchema = Schema.Union([
+  Schema.Struct({
+    items: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        title: Schema.String,
+        vaultId: Schema.String,
+        vaultName: Schema.String,
+      }),
+    ),
+  }),
+  DesktopOnePasswordFailure,
+]);
+export type DesktopOnePasswordItemsResult = typeof DesktopOnePasswordItemsResultSchema.Type;
+export const DesktopOnePasswordFieldsResultSchema = Schema.Union([
+  Schema.Struct({
+    fields: Schema.Array(
+      Schema.Struct({ id: Schema.String, label: Schema.String, concealed: Schema.Boolean }),
+    ),
+  }),
+  DesktopOnePasswordFailure,
+]);
+export type DesktopOnePasswordFieldsResult = typeof DesktopOnePasswordFieldsResultSchema.Type;
+export const DesktopOnePasswordValueResultSchema = Schema.Union([
+  Schema.Struct({ value: Schema.String }),
+  DesktopOnePasswordFailure,
+]);
+export type DesktopOnePasswordValueResult = typeof DesktopOnePasswordValueResultSchema.Type;
+
 export const DesktopCliCommandStateSchema = Schema.Struct({
   supported: Schema.Boolean,
   installedPath: Schema.NullOr(Schema.String),
@@ -1246,6 +1288,15 @@ export interface DesktopBridge {
   /** With a version, installs only that downloaded build. */
   installUpdate: (expectedVersion?: string) => Promise<DesktopUpdateActionResult>;
   onUpdateState: (listener: (state: DesktopUpdateState) => void) => () => void;
+  /** Fills a secret card from this machine's 1Password. Absent on desktop builds without it. */
+  onePassword?: {
+    listItems: () => Promise<DesktopOnePasswordItemsResult>;
+    /** Field names only; values are read one at a time with `readField`. */
+    listFields: (item: DesktopOnePasswordItemRef) => Promise<DesktopOnePasswordFieldsResult>;
+    readField: (field: DesktopOnePasswordFieldRef) => Promise<DesktopOnePasswordValueResult>;
+    /** Gives up the approval of a pick that was dismissed without a read. */
+    cancel: () => Promise<void>;
+  };
   cliCommand: {
     getState: () => Promise<DesktopCliCommandState>;
     install: () => Promise<DesktopCliCommandState>;

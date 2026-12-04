@@ -966,6 +966,21 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: ["ask before delete stop process shell console history"],
   },
   {
+    id: "one-password-fill",
+    title: msg("Fill secrets from 1Password"),
+    to: "/settings/general",
+    searchTerms: [msg("secret request card touch id fingerprint password manager vault")],
+    desktopOnly: true,
+  },
+  {
+    id: "one-password-fill-account",
+    title: msg("1Password account"),
+    to: "/settings/general",
+    targetId: "one-password-fill",
+    searchTerms: [msg("secret request card account name id")],
+    desktopOnly: true,
+  },
+  {
     id: "quit-confirmation",
     title: msg("Quit shortcut"),
     to: "/settings/general",

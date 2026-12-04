@@ -345,6 +345,12 @@ contextBridge.exposeInMainWorld("desktopBridge", {
   downloadUpdate: () => ipcRenderer.invoke(IpcChannels.UPDATE_DOWNLOAD_CHANNEL),
   installUpdate: (expectedVersion) =>
     ipcRenderer.invoke(IpcChannels.UPDATE_INSTALL_CHANNEL, expectedVersion),
+  onePassword: {
+    listItems: () => ipcRenderer.invoke(IpcChannels.ONE_PASSWORD_LIST_ITEMS_CHANNEL),
+    listFields: (item) => ipcRenderer.invoke(IpcChannels.ONE_PASSWORD_LIST_FIELDS_CHANNEL, item),
+    readField: (field) => ipcRenderer.invoke(IpcChannels.ONE_PASSWORD_READ_FIELD_CHANNEL, field),
+    cancel: () => ipcRenderer.invoke(IpcChannels.ONE_PASSWORD_CANCEL_CHANNEL),
+  },
   cliCommand: {
     getState: () => ipcRenderer.invoke(IpcChannels.CLI_COMMAND_GET_STATE_CHANNEL),
     install: () => ipcRenderer.invoke(IpcChannels.CLI_COMMAND_INSTALL_CHANNEL),

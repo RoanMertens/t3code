@@ -39,6 +39,7 @@ import {
 import { useId, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 
+import { useClientSettings } from "../../hooks/useSettings";
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -46,6 +47,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SecretSourceSelect } from "../settings/SecretSourceInput";
+import { onePasswordBridge, SecretRequestOnePasswordFill } from "./SecretRequestOnePasswordFill";
 import { WorkLogRow } from "./WorkLog";
 
 export function SecretRequestCard(props: {
@@ -164,6 +166,11 @@ function PendingSecretRequestForm(props: {
     }
   };
 
+  // Off until Settings names a 1Password account; the desktop host checks the same setting.
+  const onePasswordEnabled = useClientSettings(
+    (settings) => settings.onePasswordFillEnabled && settings.onePasswordFillAccount !== "",
+  );
+  const onePassword = onePasswordEnabled ? onePasswordBridge() : undefined;
   const link = secretRequestLink(item);
   const field = (input: SecretRequestInput, index: number) => (
     <SecretRequestField
@@ -288,6 +295,15 @@ function PendingSecretRequestForm(props: {
           {secretRequestPrivacyNote(item, messages)}
         </p>
         <div className="ms-auto flex shrink-0 items-center gap-2">
+          {/* A value read on this machine is saved like a typed one, so any environment's card can use it. */}
+          {!multiple && source === null && onePassword !== undefined ? (
+            <SecretRequestOnePasswordFill
+              bridge={onePassword}
+              disabled={submitting}
+              onFill={(value) => setValues({ "": value })}
+              onError={setError}
+            />
+          ) : null}
           <Button
             type="button"
             size="xs"

@@ -8,6 +8,12 @@ import {
   appleSpeechTranscribe,
 } from "./methods/appleSpeech.ts";
 import * as DesktopIpc from "./DesktopIpc.ts";
+import {
+  cancelOnePasswordPick,
+  listOnePasswordFields,
+  listOnePasswordItems,
+  readOnePasswordField,
+} from "./methods/onePassword.ts";
 import { installNotificationBadge } from "./methods/notificationBadge.ts";
 import { getClientSettings, setClientSettings } from "./methods/clientSettings.ts";
 import { getConnectionCatalog, setConnectionCatalog } from "./methods/connectionCatalog.ts";
@@ -157,6 +163,11 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(setWslBackendEnabled);
   yield* ipc.handle(setWslDistro);
   yield* ipc.handle(setWslOnly);
+
+  yield* ipc.handle(listOnePasswordItems);
+  yield* ipc.handle(listOnePasswordFields);
+  yield* ipc.handle(readOnePasswordField);
+  yield* ipc.handle(cancelOnePasswordPick);
 
   yield* ipc.handle(pickFolder);
   yield* ipc.handle(toLocalBackendPath);

@@ -18,6 +18,7 @@ import {
 } from "@t3tools/contracts";
 import {
   DEFAULT_UNIFIED_SETTINGS,
+  ONE_PASSWORD_FILL_ACCOUNT_MAX_LENGTH,
   type DiffLayout,
   MAX_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
   MIN_SIDEBAR_AUTO_SETTLE_AFTER_DAYS,
@@ -97,6 +98,7 @@ import {
 import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { Button } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
+import { onePasswordBridge } from "../chat/SecretRequestOnePasswordFill";
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
@@ -657,6 +659,10 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Delete confirmation`]
       : []),
     ...(settings.confirmQuit !== DEFAULT_UNIFIED_SETTINGS.confirmQuit ? [gt`Quit shortcut`] : []),
+    ...(settings.onePasswordFillEnabled !== DEFAULT_UNIFIED_SETTINGS.onePasswordFillEnabled ||
+    settings.onePasswordFillAccount !== DEFAULT_UNIFIED_SETTINGS.onePasswordFillAccount
+      ? [gt`Fill secrets from 1Password`]
+      : []),
     ...(isTextGenerationModelDirty ? [gt`Text generation model`] : []),
     ...(settings.threadTitleInstructions !== DEFAULT_UNIFIED_SETTINGS.threadTitleInstructions
       ? [gt`Thread title instructions`]
@@ -773,6 +779,8 @@ export function useSettingsRestore(onRestored?: () => void) {
       confirmThreadDelete: DEFAULT_UNIFIED_SETTINGS.confirmThreadDelete,
       confirmThreadUnpin: DEFAULT_UNIFIED_SETTINGS.confirmThreadUnpin,
       confirmQuit: DEFAULT_UNIFIED_SETTINGS.confirmQuit,
+      onePasswordFillEnabled: DEFAULT_UNIFIED_SETTINGS.onePasswordFillEnabled,
+      onePasswordFillAccount: DEFAULT_UNIFIED_SETTINGS.onePasswordFillAccount,
       textGenerationModelSelection: DEFAULT_UNIFIED_SETTINGS.textGenerationModelSelection,
       threadTitleInstructions: DEFAULT_UNIFIED_SETTINGS.threadTitleInstructions,
       sidebarRowLayout: DEFAULT_UNIFIED_SETTINGS.sidebarRowLayout,
@@ -1146,6 +1154,71 @@ export function GeneralSettingsPanel() {
               </Select>
             }
           />
+        ) : null}
+        {onePasswordBridge() !== undefined ? (
+          <>
+            <SettingsRow
+              {...setting("one-password-fill")}
+              devicePreference
+              description={
+                <T>
+                  Adds a Fill from 1Password button to secret requests, approved in 1Password on
+                  this computer. Needs Integrate with 1Password SDKs in its Developer settings.
+                </T>
+              }
+              resetAction={
+                settings.onePasswordFillEnabled || settings.onePasswordFillAccount !== "" ? (
+                  <SettingResetButton
+                    ariaLabel={gt`Reset fill secrets from 1Password to default`}
+                    onClick={() =>
+                      updateSettings({
+                        onePasswordFillEnabled: DEFAULT_UNIFIED_SETTINGS.onePasswordFillEnabled,
+                        onePasswordFillAccount: DEFAULT_UNIFIED_SETTINGS.onePasswordFillAccount,
+                      })
+                    }
+                  />
+                ) : null
+              }
+              control={
+                <Switch
+                  checked={settings.onePasswordFillEnabled}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ onePasswordFillEnabled: Boolean(checked) })
+                  }
+                  aria-label={gt`Fill secrets from 1Password`}
+                />
+              }
+            />
+            {settings.onePasswordFillEnabled ? (
+              <SettingsRow
+                {...setting("one-password-fill-account")}
+                devicePreference
+                description={
+                  <T>
+                    The account name shown at the top of the 1Password sidebar, or its account ID.
+                  </T>
+                }
+                status={
+                  settings.onePasswordFillAccount === ""
+                    ? gt`Enter an account to show the button.`
+                    : undefined
+                }
+                control={
+                  <DraftInput
+                    nativeInput
+                    size="sm"
+                    className="w-full sm:w-64"
+                    aria-label={gt`1Password account`}
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={ONE_PASSWORD_FILL_ACCOUNT_MAX_LENGTH}
+                    value={settings.onePasswordFillAccount}
+                    onCommit={(next) => updateSettings({ onePasswordFillAccount: next.trim() })}
+                  />
+                }
+              />
+            ) : null}
+          </>
         ) : null}
       </SettingsSection>
 

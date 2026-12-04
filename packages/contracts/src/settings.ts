@@ -421,6 +421,11 @@ export const VoiceTranscriptionDestination = Schema.Union([
 ]);
 export type VoiceTranscriptionDestination = typeof VoiceTranscriptionDestination.Type;
 
+export const ONE_PASSWORD_FILL_ACCOUNT_MAX_LENGTH = 128;
+const OnePasswordFillAccount = Schema.String.check(
+  Schema.isMaxLength(ONE_PASSWORD_FILL_ACCOUNT_MAX_LENGTH),
+);
+
 export const ClientSettingsSchema = Schema.Struct({
   notificationMode: NotificationMode.pipe(
     Schema.withDecodingDefault(Effect.succeed("off" as const)),
@@ -477,6 +482,12 @@ export const ClientSettingsSchema = Schema.Struct({
 
   browserAutoShowFloatingPreview: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_BROWSER_AUTO_SHOW_FLOATING_PREVIEW)),
+  ),
+  // Desktop only: secret cards can be filled from this machine's 1Password. Off until an account is named.
+  onePasswordFillEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  /** The 1Password account name as the app's sidebar shows it, or its account ID. */
+  onePasswordFillAccount: OnePasswordFillAccount.pipe(
+    Schema.withDecodingDefault(Effect.succeed("")),
   ),
 
   browserProfiles: Schema.Array(BrowserProfile).pipe(
@@ -2186,6 +2197,8 @@ export const ClientSettingsPatch = Schema.Struct({
   browserSearchEngine: Schema.optionalKey(BrowserSearchEngine),
   browserCustomSearchUrl: Schema.optionalKey(BrowserCustomSearchUrl),
   browserAutoShowFloatingPreview: Schema.optionalKey(Schema.Boolean),
+  onePasswordFillEnabled: Schema.optionalKey(Schema.Boolean),
+  onePasswordFillAccount: Schema.optionalKey(OnePasswordFillAccount),
   browserProfiles: Schema.optionalKey(Schema.Array(BrowserProfile)),
   browserDefaultProfileId: Schema.optionalKey(BrowserProfileId),
   confirmQuit: Schema.optionalKey(QuitConfirmationMode),
